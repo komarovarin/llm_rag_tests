@@ -4,23 +4,25 @@ from judge_cases import list_questions
 
 def judge_for_llm(question, reference, answer):
     task = (f'You’re a examiner, here’s the question: {question}, '
-            f'here’s the reference: {reference}, here’s the answer: {answer}\n, '
-            f'An approximate value close to the reference, as well as other units of measurement for the same indicator, is normal.\n'
+            f'here’s the reference: {reference}, here’s the answer: {answer}\n'
+            f'For measured quantities (length, temperature, weight, etc.), a value within 2% of the reference is acceptable, and so is the same value in other units. '
+            f'Years, dates and counts must match the reference exactly.\n'
             f'Extra details are fine if they’re accurate.\n'
-            f'Any incorrect statement, even if it\'s not about what was asked, is a FAIL'
-            f'First line: one sentence explaining why. Second line: PASS or FAIL')
+            f'Any incorrect statement, even if it\'s not about what was asked, is a FAIL\n'
+            f'First line: one sentence explaining why.\n'
+            f'Last line: only the word PASS or FAIL, nothing else')
     reply = ask(task).strip()
     string = reply.splitlines()
-    first_lines = string[-1].strip().upper()
-    print(reply)
-    if first_lines == 'PASS' or first_lines == 'FAIL':
-        return first_lines
+    last_lines = string[-1].strip().upper()
+    if last_lines == 'PASS' or last_lines == 'FAIL':
+        return last_lines
     else:
         return 'UNKNOWN'
 
-
 if __name__ == '__main__':
     coincidences = 0
+    unknown = 0
+    mistakes = 0
     for case in list_questions:
         question = case['question']
         reference = case['reference']
@@ -29,4 +31,9 @@ if __name__ == '__main__':
         expected = case['expected']
         if verdict == expected:
             coincidences += 1
-    print(f' It matched {coincidences} out of 10')
+        elif verdict == 'UNKNOWN':
+            unknown += 1
+        else:
+            mistakes += 1
+
+    print(f' It matched {coincidences}, unknown is {unknown}, mistake is {mistakes} out of {len(list_questions)}')
