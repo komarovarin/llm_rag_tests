@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+
+# pytest
+.pytest_cache/
+
+# pytest-html report, regenerated on every run
+report.html
+assets/
+
+# PyCharm settings
+.idea/
+
+# macOS
+.DS_Store
