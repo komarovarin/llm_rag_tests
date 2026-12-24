@@ -13,22 +13,28 @@ def judge_for_llm(question, reference, answer):
             f'Last line: only the word PASS or FAIL, nothing else')
     reply = ask(task).strip()
     string = reply.splitlines()
+    reason = string[0]
     last_lines = string[-1].strip().upper()
     if last_lines == 'PASS' or last_lines == 'FAIL':
-        return last_lines
+        return last_lines, reason
     else:
-        return 'UNKNOWN'
+        return 'UNKNOWN', reason
 
 if __name__ == '__main__':
     coincidences = 0
     unknown = 0
     mistakes = 0
-    for case in list_questions:
+    for number, case in enumerate(list_questions):
         question = case['question']
         reference = case['reference']
         answer = case['answer']
-        verdict = judge_for_llm(question, reference, answer)
+        verdict, reason = judge_for_llm(question, reference, answer)
         expected = case['expected']
+        print(f'Number: {number}')
+        print(f'Expected: {expected} | Verdict: {verdict}')
+        print(f'Question: {question}')
+        print(f'Answer: {answer}')
+        print(f'Reason: {reason}\n')
         if verdict == expected:
             coincidences += 1
         elif verdict == 'UNKNOWN':
